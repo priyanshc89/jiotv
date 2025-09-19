@@ -9,11 +9,21 @@ include "cpfunctions.php";
 
 // Server configuration
 $protocol  = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? 'https://' : 'http://';
-$local_ip  = getHostByName(php_uname('n'));
-$host_jio  = (!in_array($_SERVER['SERVER_ADDR'], ['127.0.0.1', 'localhost']))
-    ? $_SERVER['HTTP_HOST']
-    : $local_ip;
-$host_jio .= (strpos($host_jio, $_SERVER['SERVER_PORT']) === false) ? ':' . $_SERVER['SERVER_PORT'] : '';
+
+// Railway environment detection
+$isRailway = isset($_ENV['RAILWAY_ENVIRONMENT']) || isset($_ENV['RAILWAY_PROJECT_ID']);
+
+if ($isRailway) {
+    // Railway environment
+    $host_jio = $_SERVER['HTTP_HOST'];
+} else {
+    // Local/other environments
+    $local_ip  = getHostByName(php_uname('n'));
+    $host_jio  = (!in_array($_SERVER['SERVER_ADDR'], ['127.0.0.1', 'localhost']))
+        ? $_SERVER['HTTP_HOST']
+        : $local_ip;
+    $host_jio .= (strpos($host_jio, $_SERVER['SERVER_PORT']) === false) ? ':' . $_SERVER['SERVER_PORT'] : '';
+}
 
 $jio_path = sprintf(
     "%s%s%s",

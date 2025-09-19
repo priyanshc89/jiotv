@@ -1,0 +1,21 @@
+{
+    "name": "techiesneh/ts-jiotv",
+    "description": "TS-JioTV ReBorn - PHP Script for JioTV Streaming with Catchup & Multi-Device Support",
+    "type": "project",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "TechieSneh",
+            "email": "techiesneh@protonmail.com"
+        }
+    ],
+    "require": {
+        "php": ">=7.4"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

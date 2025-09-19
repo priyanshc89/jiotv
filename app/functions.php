@@ -13,17 +13,24 @@ define('DATA_FOLDER', 'assets/data');
 define('TOKEN_EXPIRY_TIME', 7000);
 define('COOKIE_EXPIRY_TIME', 40000);
 
+// Railway environment detection
+$isRailway = isset($_ENV['RAILWAY_ENVIRONMENT']) || isset($_ENV['RAILWAY_PROJECT_ID']);
+
 // Determine protocol
 $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https://' : 'http://';
 
-// Get local IP address
-$local_ip = getHostByName(php_uname('n'));
-
-// Determine host
-$host_jio = ($_SERVER['SERVER_ADDR'] !== '127.0.0.1' && $_SERVER['SERVER_ADDR'] !== 'localhost') ? $_SERVER['HTTP_HOST'] : $local_ip;
-
-if (strpos($host_jio, $_SERVER['SERVER_PORT']) === false) {
-  $host_jio .= ':' . $_SERVER['SERVER_PORT'];
+// Get host information
+if ($isRailway) {
+    // Railway environment
+    $host_jio = $_SERVER['HTTP_HOST'];
+} else {
+    // Local/other environments
+    $local_ip = getHostByName(php_uname('n'));
+    $host_jio = ($_SERVER['SERVER_ADDR'] !== '127.0.0.1' && $_SERVER['SERVER_ADDR'] !== 'localhost') ? $_SERVER['HTTP_HOST'] : $local_ip;
+    
+    if (strpos($host_jio, $_SERVER['SERVER_PORT']) === false) {
+        $host_jio .= ':' . $_SERVER['SERVER_PORT'];
+    }
 }
 
 // Build Jio path
@@ -32,6 +39,12 @@ $jio_path = $protocol . $host_jio . str_replace(' ', '%20', str_replace(basename
 // Check if server is Apache compatible
 function isApache(): bool
 {
+  // Railway uses PHP built-in server, so we'll use non-Apache mode
+  $isRailway = isset($_ENV['RAILWAY_ENVIRONMENT']) || isset($_ENV['RAILWAY_PROJECT_ID']);
+  if ($isRailway) {
+    return false;
+  }
+  
   $software = strtolower($_SERVER['SERVER_SOFTWARE'] ?? '');
   $compatibleServers = ['apache', 'litespeed', 'openlitespeed'];
 

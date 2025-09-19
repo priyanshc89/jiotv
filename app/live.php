@@ -15,12 +15,22 @@ header("Accept-Ranges: bytes");
 
 // Server configuration
 $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? 'https://' : 'http://';
-$host_jio = in_array($_SERVER['SERVER_ADDR'], ['127.0.0.1', 'localhost'])
-    ? getHostByName(php_uname('n'))
-    : $_SERVER['HTTP_HOST'];
 
-if (!str_contains($host_jio, $_SERVER['SERVER_PORT'])) {
-    $host_jio .= ':' . $_SERVER['SERVER_PORT'];
+// Railway environment detection
+$isRailway = isset($_ENV['RAILWAY_ENVIRONMENT']) || isset($_ENV['RAILWAY_PROJECT_ID']);
+
+if ($isRailway) {
+    // Railway environment
+    $host_jio = $_SERVER['HTTP_HOST'];
+} else {
+    // Local/other environments
+    $host_jio = in_array($_SERVER['SERVER_ADDR'], ['127.0.0.1', 'localhost'])
+        ? getHostByName(php_uname('n'))
+        : $_SERVER['HTTP_HOST'];
+
+    if (!str_contains($host_jio, $_SERVER['SERVER_PORT'])) {
+        $host_jio .= ':' . $_SERVER['SERVER_PORT'];
+    }
 }
 
 $jio_path = rtrim(

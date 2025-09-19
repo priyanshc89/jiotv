@@ -8,14 +8,24 @@ include "cpfunctions.php";
 
 // Get protocol and host information
 $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https://' : 'http://';
-$local_ip = getHostByName(php_uname('n'));
-$host_jio = ($_SERVER['SERVER_ADDR'] !== '127.0.0.1' && $_SERVER['SERVER_ADDR'] !== 'localhost')
-  ? $_SERVER['HTTP_HOST']
-  : $local_ip;
 
-// Handle port information
-if (strpos($host_jio, $_SERVER['SERVER_PORT']) === false) {
-  $host_jio .= ':' . $_SERVER['SERVER_PORT'];
+// Railway environment detection
+$isRailway = isset($_ENV['RAILWAY_ENVIRONMENT']) || isset($_ENV['RAILWAY_PROJECT_ID']);
+
+if ($isRailway) {
+    // Railway environment
+    $host_jio = $_SERVER['HTTP_HOST'];
+} else {
+    // Local/other environments
+    $local_ip = getHostByName(php_uname('n'));
+    $host_jio = ($_SERVER['SERVER_ADDR'] !== '127.0.0.1' && $_SERVER['SERVER_ADDR'] !== 'localhost')
+      ? $_SERVER['HTTP_HOST']
+      : $local_ip;
+
+    // Handle port information
+    if (strpos($host_jio, $_SERVER['SERVER_PORT']) === false) {
+      $host_jio .= ':' . $_SERVER['SERVER_PORT'];
+    }
 }
 
 // Construct base path

@@ -1,2 +1,31 @@
-RewriteCond %{REQUEST_FILENAME}.php -f
-RewriteRule !.*\.php$ %{REQUEST_FILENAME}.php [QSA,L]
+RewriteEngine On
+
+# Handle Apache-style URLs for Railway compatibility
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Route details requests
+RewriteRule ^app/details_([a-f0-9]+)$ app/details.php?data=$1 [L,QSA]
+
+# Route play requests  
+RewriteRule ^app/play_([a-f0-9]+)$ app/play.php?data=$1 [L,QSA]
+
+# Route catchup requests
+RewriteRule ^app/catchup/cp_([a-f0-9]+)$ app/catchup/cp.php?data=$1 [L,QSA]
+RewriteRule ^app/catchup/cplay_([a-f0-9]+)$ app/catchup/cplay.php?data=$1 [L,QSA]
+
+# Route live stream requests
+RewriteRule ^app/ts_live_([^/]+)\.m3u8$ app/live.php?id=$1&e=.m3u8 [L,QSA]
+
+# Route catchup stream requests
+RewriteRule ^app/catchup/ts_catchup_([^/]+)_([^/]+)_([^/]+)_([^/]+)\.m3u8$ app/catchup/cpapi.php?id=$1&srno=$2&begin=$3&end=$4&e=.m3u8 [L,QSA]
+
+# Security headers
+Header always set X-Content-Type-Options nosniff
+Header always set X-Frame-Options DENY
+Header always set X-XSS-Protection "1; mode=block"
+
+# CORS headers for streaming
+Header always set Access-Control-Allow-Origin "*"
+Header always set Access-Control-Allow-Methods "GET, POST, OPTIONS"
+Header always set Access-Control-Allow-Headers "Range, Content-Range, Content-Length, Content-Type"
