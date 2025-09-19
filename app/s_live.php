@@ -35,7 +35,11 @@ if ($link && $data) {
 
   $content  = cUrlGetData("$link/$data", $headers);
 
-  $basePath = "s_live.php?id=$id&ck=$ck&ts=$link/";
+  // Get proper base URL for Railway
+  $isRailway = isset($_ENV['RAILWAY_ENVIRONMENT']) || isset($_ENV['RAILWAY_PROJECT_ID']);
+  $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https://' : 'http://';
+  $base_url = $protocol . $_SERVER['HTTP_HOST'] . '/app';
+  $basePath = "$base_url/s_live.php?id=$id&ck=$ck&ts=$link/";
 
   // Replace playlist paths
   $patterns = [

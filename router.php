@@ -46,6 +46,24 @@ if (preg_match('/^\/app\/ts_live_([^\/]+)\.m3u8$/', $path, $matches)) {
     return true;
 }
 
+// Route auth requests
+if (preg_match('/^\/app\/auth\.php$/', $path)) {
+    include __DIR__ . '/app/auth.php';
+    return true;
+}
+
+// Route stream requests
+if (preg_match('/^\/app\/stream\.php$/', $path)) {
+    include __DIR__ . '/app/stream.php';
+    return true;
+}
+
+// Route s_live requests
+if (preg_match('/^\/app\/s_live\.php$/', $path)) {
+    include __DIR__ . '/app/s_live.php';
+    return true;
+}
+
 // Route catchup stream requests
 if (preg_match('/^\/app\/catchup\/ts_catchup_([^\/]+)_([^\/]+)_([^\/]+)_([^\/]+)\.m3u8$/', $path, $matches)) {
     $_GET['id'] = $matches[1];

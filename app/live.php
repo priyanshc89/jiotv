@@ -38,6 +38,11 @@ $jio_path = rtrim(
     '/'
 );
 
+// Ensure proper URL construction for Railway
+if ($isRailway) {
+    $jio_path = rtrim($jio_path, '/') . '/app';
+}
+
 // Request
 $id = htmlspecialchars($_REQUEST['id'] ?? '');
 $haystack = getJioTvData($id);
@@ -60,15 +65,17 @@ $headers_1 = ["User-Agent: plaYtv/7.1.3 (Linux;Android 14) ExoPlayerLib/2.11.7"]
 // Case 1: bpk-tv streams
 if (str_contains($query, "bpk-tv")) {
     $playlist = cUrlGetData($haystack->result, $headers_1);
+    // Get proper base URL for Railway
+    $base_url = $jio_path;
     $replacements = [
-        'URI="' => "URI=\"stream.php?cid=$id&id=",
-        "$chs[4]-video" => "stream.php?cid=$id&id=$chs[4]-video",
-        "$chs[4]-audio" => "stream.php?cid=$id&id=$chs[4]-audio",
+        'URI="' => "URI=\"$base_url/stream.php?cid=$id&id=",
+        "$chs[4]-video" => "$base_url/stream.php?cid=$id&id=$chs[4]-video",
+        "$chs[4]-audio" => "$base_url/stream.php?cid=$id&id=$chs[4]-audio",
         'URI="stream.php?cid=' . $id . '&id=stream.php?cid=' . $id . '&id='
         => 'URI="stream.php?cid=' . $id . '&id=',
         'stream.php?cid=' . $id . '&id=keyframes/stream.php?cid=' . $id . '&id='
         => 'stream.php?cid=' . $id . '&id=keyframes/',
-        'stream.php?cid=' => "stream.php?ck=$cook&cid="
+        'stream.php?cid=' => "$base_url/stream.php?ck=$cook&cid="
     ];
     echo str_replace(array_keys($replacements), array_values($replacements), $playlist);
     exit;
@@ -84,7 +91,7 @@ if (str_contains($query, "/HLS/")) {
     $cook = "__hdnea" . explode("__hdnea", hex2bin($cook))[1];
     $cook = bin2hex($cook);
 
-    $base_url = "s_live.php?id=$id&ck=$cook&link=";
+    $base_url = "$jio_path/s_live.php?id=$id&ck=$cook&link=";
     if (str_contains($playlist, "WL/")) {
         echo str_replace([$data, 'WL/'], ["{$base_url}$link&data=$data", "{$base_url}$link_1&data=WL/"], $playlist);
     } else {

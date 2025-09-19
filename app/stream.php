@@ -39,6 +39,11 @@ $url = sprintf("https://jiotvmblive.cdn.jio.com/bpk-tv/%s/Fallback/%s", $chs[0],
 $hs = cUrlGetData($url, $headers);
 $cuk = get_and_refresh_cookie($url, $headers);
 
+// Get the base URL for replacements
+$isRailway = isset($_ENV['RAILWAY_ENVIRONMENT']) || isset($_ENV['RAILWAY_PROJECT_ID']);
+$protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https://' : 'http://';
+$base_url = $protocol . $_SERVER['HTTP_HOST'] . '/app';
+
 // Prepare replacement arrays
 [$search, $replace] = $PROXY
     ? [
@@ -49,7 +54,7 @@ $cuk = get_and_refresh_cookie($url, $headers);
         [',URI="https://tv.media.jio.com/fallback/bpk-tv/', $chs[0] . '-', '.ts'],
         [
             ',URI="auth.php?ck=' . $cuk . '&pkey=',
-            "https://jiotvmblive.cdn.jio.com/bpk-tv/{$chs[0]}/Fallback/{$chs[0]}-",
+            "$base_url/auth.php?ck=$cuk&ts=bpk-tv/{$chs[0]}/Fallback/{$chs[0]}-",
             ".ts?" . hex2bin($cuk)
         ]
     ];
